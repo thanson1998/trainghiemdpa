@@ -87,6 +87,7 @@
   const label=document.createElement('label');Object.assign(label.style,{display:'flex',alignItems:'center',gap:'6px',fontSize:'12px',width:'100%',justifyContent:'center'});label.append('Khổ in: ');
   const select=document.createElement('select');select.dataset.billPrintMode='true';select.setAttribute('aria-label','Khổ in bill thanh toán');
   for(const [value,text] of [['single','1 tờ XP-80C (80 × 297 mm)'],['roll','Giấy cuộn dài (giữ cỡ chữ)']]){const option=document.createElement('option');option.value=value;option.textContent=text;select.appendChild(option);}
+  select.value='roll';
   const button=actions.querySelector('.primary-btn');
   const caption=()=>{if(button&&!button.disabled)button.textContent=select.value==='single'?'In 1 tờ XP-80C':'In bill giấy cuộn dài';};
   select.addEventListener('change',caption);label.appendChild(select);actions.appendChild(label);caption();
