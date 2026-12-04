@@ -25,17 +25,17 @@
  .checkout-bill-settlement{break-inside:avoid;page-break-inside:avoid}
  .checkout-bill-totals{border-top:1px dashed #999;margin-top:8px;padding-top:4px}.checkout-bill-totals p{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;line-height:1.4;margin:4px 0}
  .checkout-bill-totals p>:last-child{flex-shrink:0;white-space:nowrap;font-variant-numeric:tabular-nums}.checkout-bill-totals strong{font-size:16px}
- .checkout-bill-payment{display:grid;grid-template-columns:minmax(0,1fr) 44mm;column-gap:6px;row-gap:2px;align-items:center;padding-top:6px;margin-top:4px;text-align:left}
+ .checkout-bill-payment{display:grid;grid-template-columns:minmax(0,1fr);row-gap:2px;align-items:center;padding-top:6px;margin-top:4px;text-align:left}
  .checkout-bill-payment h3{grid-column:1/-1;text-align:center;font-size:13px;line-height:1.3;margin:0 0 4px}
  .checkout-bill-payment p{grid-column:1;font-size:12px;line-height:1.35;margin:1px 0;min-width:0;overflow-wrap:anywhere}
  .checkout-bill-payment small{grid-column:1/-1;display:block;text-align:center;font-size:11px;line-height:1.35;margin-top:4px}
- .checkout-bill-payment img{grid-column:2;grid-row:2/span 4;display:block;width:44mm;height:44mm;max-width:100%;object-fit:contain;margin:0;background:#fff}
+ .checkout-bill-payment img{grid-column:1;grid-row:auto;justify-self:center;display:block;width:66mm;height:66mm;max-width:100%;object-fit:contain;margin:0;background:#fff}
  .checkout-bill>footer{text-align:center;font-size:13px;border-top:1px dashed #999;margin-top:6px;padding-top:6px;break-before:avoid}
  .checkout-bill-paper.single-sheet{padding:3mm}
  .single-sheet .checkout-bill>header{padding-bottom:7px}.single-sheet .checkout-bill-facts{padding:7px 0}.single-sheet .checkout-bill-facts p{font-size:12px;margin:2px 0}.single-sheet .checkout-bill-facts p:first-child{font-size:16px}
  .single-sheet .checkout-bill-table th,.single-sheet .checkout-bill-table td{padding-top:3px;padding-bottom:3px}
  .single-sheet .checkout-bill-note{font-size:12px;margin-top:6px;padding-top:6px}.single-sheet .checkout-bill-totals p{font-size:13px;margin:3px 0}.single-sheet .checkout-bill-totals strong{font-size:15px}
- .single-sheet .checkout-bill-payment{grid-template-columns:minmax(0,1fr) 36mm}.single-sheet .checkout-bill-payment img{width:36mm;height:36mm}.single-sheet .checkout-bill-payment p,.single-sheet .checkout-bill-payment small{font-size:11px}
+ .single-sheet .checkout-bill-payment{grid-template-columns:minmax(0,1fr)}.single-sheet .checkout-bill-payment img{width:54mm;height:54mm}.single-sheet .checkout-bill-payment p,.single-sheet .checkout-bill-payment small{font-size:11px}
  .single-sheet .checkout-bill>footer{font-size:11px;margin-top:4px;padding-top:4px}
 
  .payment-receipt{box-sizing:border-box;width:80mm;max-width:80mm;margin:0;padding:4mm;background:#fff;color:#000;font:15px/1.4 Arial,Helvetica,sans-serif;overflow-wrap:anywhere}
