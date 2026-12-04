@@ -13,7 +13,7 @@ html=html.replace('</head>','<link rel="stylesheet" href="./receipt-alignment.cs
 html=html.replace('</head>','<link rel="stylesheet" href="./kitchen-print-layout.css?v=20261104-set-labels"/><script defer src="./kitchen-print-layout.js?v=20261104-set-labels"></script></head>');
 html=html.replace('</head>','<script defer src="./booking-time-defaults.js?v=20261104-edit-time"></script></head>');
 html=html.replace('</head>','<link rel="stylesheet" href="./pos-ticket-edit.css?v=20261104-end-table&controls=20261105&mapcompact=20261106-4"/><script defer src="./pos-ticket-edit.js?v=20261030-12"></script></head>');
-html=html.replace('</head>','<script defer src="./checkout-bill-print.js?v=20261204-qr-roll"></script></head>');
+html=html.replace('</head>','<script defer src="./checkout-bill-print.js?v=20261204-qr-roll-oneline"></script></head>');
 html=html.replace('</head>','<link rel="stylesheet" href="./payment-save-image.css?v=20261107-1"/><script defer src="./payment-save-image.js?v=20261107-1"></script></head>');
 for(const file of ['payment-save-image.js','payment-save-image.css','payment-image-canvas.js'])fs.copyFileSync(file,'dist/'+file);
 html=html.replace('</head>','<meta name="dpa-products-report" content="v1-20261107"/></head>');
