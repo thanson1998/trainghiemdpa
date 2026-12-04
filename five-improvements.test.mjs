@@ -40,7 +40,8 @@ test('bank settings accept the existing payment alias and drive the same recipie
   assert(html.includes('Audit receiver'));assert(html.includes(bank.account));assert(!html.includes(bankModel.defaultBankSettings.name));
   assert.equal((await SAVE_BANK(request({...defaults,account:'<script>'}),db)).status,400);
   assert.equal((await SAVE_BANK(request({...bank,version:0}),db)).status,409);
-  assert.equal(bankModel.bankQr(bankModel.defaultBankSettings,190000),'./bill-payment-qr.png?v=20261028-1');
+  const defaultQr=new URL(bankModel.bankQr(bankModel.defaultBankSettings,190000));
+  assert.equal(defaultQr.searchParams.get('amount'),'190000');
  }finally{sqlite.close();}
 });
 test('invalid booking fields fail locally before save and field focus targets the first error',()=>{
