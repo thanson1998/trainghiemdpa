@@ -10,7 +10,9 @@
  }));
  const inlineQr=async image=>{
   const source=image.currentSrc||image.src;if(new URL(source,document.baseURI).hostname!=='img.vietqr.io')return;
-  const response=await fetch(source,{mode:'cors',credentials:'omit'});if(!response.ok)throw Error('Chưa tải được mã QR để lưu bill. Vui lòng thử lại.');
+  const apiBase=window.DPA_CONFIG?.apiBase;if(!apiBase)throw Error('Chưa kết nối máy chủ để lấy mã QR. Hãy tải lại trang.');
+  const proxy=new URL('/api/payment-qr',apiBase);proxy.searchParams.set('source',source);
+  const response=await fetch(proxy.href,{mode:'cors',credentials:'omit',cache:'no-store'});if(!response.ok)throw Error('Chưa tải được mã QR để lưu bill. Vui lòng thử lại.');
   const blob=await response.blob(),data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(Error('Chưa chuẩn bị được mã QR cho ảnh.'));reader.readAsDataURL(blob);});
   image.src=data;try{await image.decode();}catch{if(!image.naturalWidth)throw Error('Mã QR chưa sẵn sàng trong ảnh. Vui lòng thử lại.');}
  };

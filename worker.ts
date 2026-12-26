@@ -27,6 +27,18 @@ export default {
   if(origin===allowed||origin===url.origin){headers.set('Access-Control-Allow-Origin',origin);headers.set('Access-Control-Allow-Methods','GET, POST, DELETE, OPTIONS');headers.set('Access-Control-Allow-Headers','Content-Type, Authorization');headers.set('Access-Control-Max-Age','600');}
   if(origin && origin!==allowed && origin!==url.origin)return Response.json({error:'Ngu?n truy c?p kh�ng du?c c?u h�nh.'},{status:403,headers});
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
+  if(url.pathname==='/api/payment-qr'){
+   if(request.method!=='GET')return Response.json({error:'Chỉ hỗ trợ GET.'},{status:405,headers});
+   let source:URL;try{source=new URL(url.searchParams.get('source')||'');}catch{return Response.json({error:'Địa chỉ mã QR không hợp lệ.'},{status:400,headers});}
+   const match=source.pathname.match(/^\\/image\\/(\\d{6})-([A-Za-z0-9]{6,30})-compact2\\.png$/),keys=[...source.searchParams.keys()],amount=source.searchParams.get('amount')||'',addInfo=source.searchParams.get('addInfo')||'',accountName=source.searchParams.get('accountName')||'';
+   const validSource=source.origin==='https://img.vietqr.io'&&source.protocol==='https:'&&!source.hash&&!source.username&&!source.password&&!!match&&keys.length===3&&new Set(keys).size===3&&keys.every(key=>['amount','addInfo','accountName'].includes(key))&&Number.isSafeInteger(Number(amount))&&Number(amount)>0&&/^[A-Za-z0-9 -]{0,40}$/.test(addInfo)&&!!accountName.trim()&&accountName.length<=100&&!/[\\u0000-\\u001f]/.test(accountName);
+   if(!validSource)return Response.json({error:'Thông tin mã QR không hợp lệ.'},{status:400,headers});
+   try{
+    const image=await fetch(source.toString());if(!image.ok||!image.headers.get('Content-Type')?.toLowerCase().startsWith('image/'))return Response.json({error:'Chưa tải được mã QR từ ngân hàng.'},{status:502,headers});
+    headers.set('Content-Type',image.headers.get('Content-Type')||'image/png');headers.set('Cross-Origin-Resource-Policy','cross-origin');
+    return new Response(image.body,{status:200,headers});
+   }catch{return Response.json({error:'Mất kết nối dịch vụ tạo mã QR. Vui lòng thử lại.'},{status:502,headers});}
+  }
   // Public illustrations contain no customer data. Every business endpoint is owner-only.
   const publicImage=request.method==='GET'&&/^\/api\/dish-images\/[-\da-f]{36}$/i.test(url.pathname);
   if(url.pathname.startsWith('/api/auth/')){
