@@ -52,10 +52,10 @@
  @media print{html,body{width:80mm!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important}.checkout-bill-paper{margin:0!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
  `;
  const frames=win=>new Promise(resolve=>win.requestAnimationFrame(()=>win.requestAnimationFrame(resolve)));
- async function printPaper(paper,mode){
+ async function preparePaper(paper,mode){
   const frame=document.createElement('iframe');frame.title='Bill thanh toán 80mm';frame.setAttribute('aria-hidden','true');
   Object.assign(frame.style,{position:'fixed',left:'-10000px',top:'0',width:'80mm',height:'1px',border:'0'});document.body.appendChild(frame);
-  let timer;const cleanup=()=>{clearTimeout(timer);frame.remove();};
+  const cleanup=()=>frame.remove();
   try{
    const doc=frame.contentDocument,win=frame.contentWindow;if(!doc||!win)throw Error('Không mở được khung in. Vui lòng thử lại.');
    doc.open();doc.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Bill thanh toán DPA</title></head><body></body></html>');doc.close();
@@ -64,8 +64,9 @@
    const clone=paper.cloneNode(true);if(mode==='single')clone.classList.add('single-sheet');doc.body.appendChild(clone);
    await doc.fonts.ready;
    await Promise.all(Array.from(clone.querySelectorAll('img')).map(async img=>{
-    if(img.complete){if(!img.naturalWidth)throw Error('Mã QR chưa tải được. Vui lòng thử lại.');return;}
-    await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>{done();reject(Error('Mã QR chưa tải xong. Vui lòng thử lại.'));},15000);const done=()=>{clearTimeout(timeout);img.removeEventListener('load',loaded);img.removeEventListener('error',failed);};const loaded=()=>{done();resolve();};const failed=()=>{done();reject(Error('Mã QR chưa tải được. Vui lòng thử lại.'));};img.addEventListener('load',loaded,{once:true});img.addEventListener('error',failed,{once:true});});
+    if(!img.complete)await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>{done();reject(Error('Mã QR chưa tải xong. Vui lòng thử lại.'));},15000);const done=()=>{clearTimeout(timeout);img.removeEventListener('load',loaded);img.removeEventListener('error',failed);};const loaded=()=>{done();resolve();};const failed=()=>{done();reject(Error('Mã QR chưa tải được. Vui lòng thử lại.'));};img.addEventListener('load',loaded,{once:true});img.addEventListener('error',failed,{once:true});});
+    if(!img.naturalWidth)throw Error('Mã QR chưa tải được. Vui lòng thử lại.');
+    if(img.decode)try{await img.decode();}catch{if(!img.naturalWidth)throw Error('Mã QR chưa tải được. Vui lòng thử lại.');}
    }));
    await frames(win);
    const page=doc.createElement('style');doc.head.appendChild(page);
@@ -76,11 +77,19 @@
     // Keep the complete bill below 281 mm on the common 80 x 297 mm form.
     const scale=mode==='single'?Math.min(1,Math.floor(281/naturalMm*10000)/10000):1;
     clone.style.zoom=String(scale);clone.style.marginInline='auto';
-    page.textContent='@page{size:80mm '+(mode==='single'?297:Math.ceil(naturalMm+4))+'mm;margin:0}';
+    const pageHeightMm=mode==='single'?297:Math.ceil(naturalMm+4);
+    page.textContent='@page{size:80mm '+pageHeightMm+'mm;margin:0}';
+    return {scale,pageHeightMm};
    };
-   measure();win.addEventListener('beforeprint',measure);win.addEventListener('afterprint',cleanup,{once:true});
-   await frames(win);timer=setTimeout(cleanup,300000);win.focus();win.print();
+   const dimensions=measure();await frames(win);
+   return {frame,doc,win,clone,...dimensions,cleanup,measure};
   }catch(error){cleanup();throw error;}
+ }
+ window.DPABillPrinter={prepare:preparePaper};
+ async function printPaper(paper,mode){
+  const prepared=await preparePaper(paper,mode),{win,cleanup,measure}=prepared;
+  win.addEventListener('beforeprint',measure);win.addEventListener('afterprint',cleanup,{once:true});
+  const timer=setTimeout(cleanup,300000);win.addEventListener('afterprint',()=>clearTimeout(timer),{once:true});win.focus();win.print();
  }
  const updateControls=()=>document.querySelectorAll('.payment-backdrop .payment-print-actions').forEach(actions=>{
   if(actions.querySelector('[data-bill-print-mode]'))return;
